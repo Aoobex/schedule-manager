@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}{{ code }} - 日程管理系统{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 text-center">
+        <div class="card">
+            <div class="card-body py-5">
+                <h1 class="display-4">{{ code }}</h1>
+                <p class="text-muted">{{ message }}</p>
+                <div class="mt-4">
+                    <a class="btn btn-primary" href="{{ url_for('main.workbench') }}">回到今天</a>
+                    <a class="btn btn-outline-secondary" href="{{ url_for('main.index') }}">返回首页</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

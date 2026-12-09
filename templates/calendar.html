@@ -1,0 +1,259 @@
+{% extends "base.html" %}
+
+{% block title %}日程任务 - 日程管理系统{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <div class="d-flex justify-content-between align-items-center">
+        <h2>{{ year }} 年 {{ month }} 月</h2>
+        <div class="btn-group">
+            <a href="{{ url_for('main.calendar_view', year=prev_year, month=prev_month) }}" class="btn btn-outline-secondary">上一月</a>
+            <a href="{{ url_for('main.calendar_view', year=today.year, month=today.month) }}" class="btn btn-primary">今天</a>
+            <a href="{{ url_for('main.calendar_view', year=next_year, month=next_month) }}" class="btn btn-outline-secondary">下一月</a>
+        </div>
+    </div>
+</div>
+
+<div class="calendar-container">
+    <div class="table-responsive">
+    <table class="table table-bordered">
+        <thead>
+            <tr class="calendar-head">
+                <th scope="col">周一</th>
+                <th scope="col">周二</th>
+                <th scope="col">周三</th>
+                <th scope="col">周四</th>
+                <th scope="col">周五</th>
+                <th scope="col">周六</th>
+                <th scope="col">周日</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for week in cal %}
+            <tr>
+                {% for day in week %}
+                    {% if day == 0 %}
+                        <!-- 空白单元格 -->
+                        <td class="empty-day"></td>
+                    {% else %}
+                        <!-- 日期单元格 -->
+                        {% set current_date = date(year, month, day) %}
+                        <td class="calendar-day {{ 'today' if current_date == today else '' }}"
+                            data-date="{{ current_date.strftime('%Y-%m-%d') }}">
+                            <button type="button" class="day-number"
+                                    data-date="{{ current_date.strftime('%Y-%m-%d') }}"
+                                    aria-label="{{ current_date.month }} 月 {{ current_date.day }} 日，添加任务">
+                                {{ day }}
+                            </button>
+                            <div class="tasks-list" id="tasks-{{ current_date.strftime('%Y-%m-%d') }}">
+                                <!-- 任务将通过JavaScript动态加载 -->
+                            </div>
+                        </td>
+                    {% endif %}
+                {% endfor %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+</div>
+
+<!-- 添加任务模态框 -->
+<div class="modal fade" id="taskModal" tabindex="-1" aria-labelledby="taskModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="taskModalLabel">添加任务</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="POST" action="{{ url_for('main.add_task') }}">
+                {{ csrf_field() }}
+                <div class="modal-body">
+                    <input type="hidden" id="task-date" name="date">
+                    <div class="mb-3">
+                        <label for="task-description" class="form-label">任务描述</label>
+                        <textarea class="form-control" id="task-description" name="description" rows="3" required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">关闭</button>
+                    <button type="submit" class="btn btn-primary">保存任务</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const taskModal = new bootstrap.Modal(document.getElementById('taskModal'));
+        const taskDateInput = document.getElementById('task-date');
+        const taskDescriptionInput = document.getElementById('task-description');
+        const taskModalLabel = document.getElementById('taskModalLabel');
+
+        function openTaskModal(date) {
+            taskDateInput.value = date;
+            taskModalLabel.textContent = `添加 ${date} 的任务`;
+            taskDescriptionInput.value = '';
+            taskModal.show();
+        }
+
+        // 整个日期单元格都可以点，任务条目本身不触发
+        document.querySelectorAll('.calendar-day[data-date]').forEach(function(cell) {
+            cell.addEventListener('click', function(event) {
+                if (event.target.closest('.task-item')) return;
+                openTaskModal(cell.dataset.date);
+            });
+        });
+
+        function labelFor(date, count) {
+            const parts = date.split('-');
+            const month = Number(parts[1]);
+            const day = Number(parts[2]);
+            return `${month} 月 ${day} 日，${count} 项任务，添加任务`;
+        }
+
+        function loadAllTasks() {
+            document.querySelectorAll('.calendar-day[data-date]').forEach(function(cell) {
+                loadTasksForDate(cell.dataset.date);
+            });
+        }
+
+        function loadTasksForDate(date) {
+            fetch(`/get_tasks/${date}`)
+                .then(response => response.json())
+                .then(data => {
+                    const tasksList = document.getElementById(`tasks-${date}`);
+                    const cell = document.querySelector(`.calendar-day[data-date="${date}"]`);
+                    tasksList.innerHTML = '';
+
+                    data.tasks.forEach(task => {
+                        const taskItem = document.createElement('div');
+                        taskItem.className = `task-item ${task.completed ? 'completed' : ''}`;
+                        taskItem.textContent = task.description;
+                        taskItem.title = task.description;
+                        tasksList.appendChild(taskItem);
+                    });
+
+                    const button = cell ? cell.querySelector('.day-number') : null;
+                    if (button) {
+                        button.setAttribute('aria-label', labelFor(date, data.tasks.length));
+                    }
+                })
+                .catch(error => console.error('加载任务失败:', error));
+        }
+
+        loadAllTasks();
+    });
+</script>
+
+<style>
+    .calendar-container table {
+        border: 0;
+        border-collapse: collapse;
+        table-layout: fixed;
+        width: 100%;
+        margin-bottom: 0;
+    }
+
+    .calendar-container th,
+    .calendar-container td {
+        width: 14.2857%;
+        border: 1px solid #eef0f4;
+    }
+
+    .calendar-head th {
+        background: #fff;
+        border-bottom: 1px solid #e4e5eb !important;
+        color: #6f747e;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 10px 10px;
+        text-align: left;
+    }
+
+    .calendar-day {
+        height: 92px;
+        position: relative;
+        vertical-align: top;
+        cursor: pointer;
+        transition: background-color 140ms ease;
+    }
+
+    .calendar-day:hover {
+        background: #fafbfe;
+    }
+
+    .calendar-day.today {
+        background: #f5f9ff;
+    }
+
+    .day-number {
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+        min-width: 30px;
+        height: 30px;
+        padding: 0 6px;
+        border: 0;
+        border-radius: 999px;
+        background: transparent;
+        color: inherit;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-variant-numeric: tabular-nums;
+        transition: background-color 140ms ease;
+    }
+
+    .day-number:hover {
+        background-color: #eef1f6;
+    }
+
+    .day-number:focus-visible {
+        outline: 2px solid #0b62d6;
+        outline-offset: 2px;
+    }
+
+    .today .day-number {
+        background-color: #0b62d6;
+        color: white;
+    }
+
+    .empty-day {
+        background-color: #fafbfd;
+    }
+
+    .tasks-list {
+        margin-top: 4px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+    }
+
+    .task-item {
+        display: inline-block;
+        max-width: 100%;
+        font-size: 12px;
+        line-height: 1.4;
+        padding: 3px 7px;
+        background-color: #eef2f9;
+        color: #3b404a;
+        border-radius: 6px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        cursor: default;
+    }
+
+    .task-item.completed {
+        text-decoration: line-through;
+        color: #7b8089;
+        background-color: #f4f6f9;
+    }
+</style>
+</style>
+{% endblock %}

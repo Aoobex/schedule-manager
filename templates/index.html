@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}首页 - 日程管理系统{% endblock %}
+
+{% block content %}
+<div class="jumbotron text-center">
+    <h1 class="display-4">欢迎使用日程管理系统</h1>
+    <p class="lead">一款简洁高效的个人日程与任务管理工具</p>
+    <hr class="my-4">
+    <p>登录后体验完整功能，或注册新账号开始使用。</p>
+    <div class="d-flex justify-content-center gap-3 mt-4">
+        <a class="btn btn-primary btn-lg" href="{{ url_for('main.login') }}" role="button">登录</a>
+        <a class="btn btn-secondary btn-lg" href="{{ url_for('main.register') }}" role="button">注册</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img">
+  <title>日程</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#4a94ff"/>
+      <stop offset="1" stop-color="#0b56c8"/>
+    </linearGradient>
+  </defs>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="15" fill="url(#bg)"/>
+  <rect x="14" y="18" width="36" height="32" rx="8" fill="#ffffff"/>
+  <rect x="22" y="14.5" width="4" height="9" rx="2" fill="#ffffff"/>
+  <rect x="38" y="14.5" width="4" height="9" rx="2" fill="#ffffff"/>
+  <path d="M22.5 34.5l6.5 6.5 13-13.5" fill="none" stroke="#0b56c8" stroke-width="5.2"
+        stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}用户管理 - 日程管理系统{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2>用户管理</h2>
+    <p>作为管理员，您可以查看和管理系统中的所有用户</p>
+</div>
+
+<!-- 用户列表 -->
+<div class="card">
+    <div class="card-header">
+        <h3>系统用户列表</h3>
+    </div>
+    <div class="card-body">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th scope="col">用户ID</th>
+                    <th scope="col">用户名</th>
+                    <th scope="col">角色</th>
+                    <th scope="col">操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td>{{ user.id }}</td>
+                    <td>{{ user.username }}</td>
+                    <td>
+                        {% if user.role == 'admin' %}
+                        <span class="badge bg-danger">管理员</span>
+                        {% else %}
+                        <span class="badge bg-primary">普通用户</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <form method="POST" action="{{ url_for('main.change_role', user_id=user.id) }}">
+                            {{ csrf_field() }}
+                            <div class="input-group">
+                                <select class="form-select" name="role">
+                                    <option value="user" {% if user.role == 'user' %}selected{% endif %}>普通用户</option>
+                                    <option value="admin" {% if user.role == 'admin' %}selected{% endif %}>管理员</option>
+                                </select>
+                                <button type="submit" class="btn btn-primary" {% if user.id == current_user.id %}disabled{% endif %}>
+                                    更改
+                                </button>
+                            </div>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="mt-4 alert alert-info">
+    <p><strong>提示：</strong></p>
+    <ul>
+        <li>您不能修改自己的角色</li>
+        <li>管理员角色拥有系统的最高权限</li>
+        <li>请谨慎分配管理员权限</li>
+    </ul>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // 添加确认提示
+        document.querySelectorAll('button[type="submit"]').forEach(button => {
+            button.addEventListener('click', function(event) {
+                if (!this.disabled && !confirm('确定要更改此用户的角色吗？')) {
+                    event.preventDefault();
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

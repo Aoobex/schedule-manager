@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}仪表盘 - 日程管理系统{% endblock %}
+
+{% block content %}
+<div class="dash">
+    <header class="dash-head">
+        <p class="dash-date">{{ today.year }} 年 {{ today.month }} 月 {{ today.day }} 日 周{{ today_weekday }}</p>
+        {% if today_total == 0 %}
+        <h2>今天还没有安排</h2>
+        <p class="dash-sub">从日期工作台添加第一条任务，今天就有节奏了。</p>
+        {% elif today_pending == 0 %}
+        <h2>今天的任务都完成了</h2>
+        <p class="dash-sub">已完成 {{ today_completed }} 项，可以提前安排明天。</p>
+        {% else %}
+        <h2>今天还有 {{ today_pending }} 项待办</h2>
+        <p class="dash-sub">已完成 {{ today_completed }} 项，共 {{ today_total }} 项安排。</p>
+        {% endif %}
+    </header>
+
+    <section class="dash-actions" aria-label="功能入口">
+        <a class="dash-row" href="{{ url_for('main.workbench') }}">
+            <span class="dash-row__main">
+                <strong>日期工作台</strong>
+                <span>按日期安排任务，勾选完成，误操作可撤销</span>
+            </span>
+            <span class="dash-row__chev" aria-hidden="true">›</span>
+        </a>
+        <a class="dash-row" href="{{ url_for('main.calendar_view') }}">
+            <span class="dash-row__main">
+                <strong>月历</strong>
+                <span>按月查看哪天有任务，点日期直接添加</span>
+            </span>
+            <span class="dash-row__chev" aria-hidden="true">›</span>
+        </a>
+        <a class="dash-row" href="{{ url_for('main.recurring_tasks') }}">
+            <span class="dash-row__main">
+                <strong>循环任务</strong>
+                <span>每日、每周、每月重复的事项与打卡</span>
+            </span>
+            <span class="dash-row__chev" aria-hidden="true">›</span>
+        </a>
+        {% if current_user.role == 'admin' %}
+        <a class="dash-row" href="{{ url_for('main.admin_panel') }}">
+            <span class="dash-row__main">
+                <strong>用户管理</strong>
+                <span>查看系统账号，调整角色</span>
+            </span>
+            <span class="dash-row__chev" aria-hidden="true">›</span>
+        </a>
+        {% endif %}
+    </section>
+
+    <section class="dash-stats" aria-label="快速统计">
+        <div>
+            <span class="dash-stat__num">{{ today_pending }}</span>
+            <span class="dash-stat__cap">今日待办</span>
+        </div>
+        <div>
+            <span class="dash-stat__num">{{ today_completed }}</span>
+            <span class="dash-stat__cap">今日已完成</span>
+        </div>
+        <div>
+            <span class="dash-stat__num">{{ current_user.recurring_tasks|length }}</span>
+            <span class="dash-stat__cap">循环任务</span>
+        </div>
+        {% if current_user.role == 'admin' %}
+        <div>
+            <span class="dash-stat__num">{{ user_count }}</span>
+            <span class="dash-stat__cap">系统用户</span>
+        </div>
+        {% endif %}
+    </section>
+
+    <section class="dash-routines" aria-label="循环任务完成情况">
+        <h3>循环任务完成情况</h3>
+        {% if current_user.recurring_tasks|length == 0 %}
+        <p class="dash-routine-line dash-routine-line--empty">
+            还没有循环任务。<a href="{{ url_for('main.recurring_tasks') }}">添加每日或每周打卡</a>
+        </p>
+        {% else %}
+        <p class="dash-routine-line">
+            <span>每日 <strong>{{ routine_counts.daily[0] }}</strong>/{{ routine_counts.daily[1] }}</span>
+            <span>每周 <strong>{{ routine_counts.weekly[0] }}</strong>/{{ routine_counts.weekly[1] }}</span>
+            <span>每月 <strong>{{ routine_counts.monthly[0] }}</strong>/{{ routine_counts.monthly[1] }}</span>
+        </p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

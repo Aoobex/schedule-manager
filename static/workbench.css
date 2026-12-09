@@ -1,0 +1,1130 @@
+/* 日期工作台视觉与动效：自有样式，吸收 iOS 层级与触控节奏 */
+
+:root {
+    --wb-bg: #f2f2f7;
+    --wb-surface: #ffffff;
+    --wb-surface-muted: #f7f7fa;
+    --wb-text: #16181d;
+    --wb-text-secondary: #575c66;
+    --wb-text-tertiary: #6f747e;
+    --wb-border: #e3e3ea;
+    --wb-border-strong: #d2d3db;
+    --wb-accent: #0b62d6;
+    --wb-accent-soft: #e8f0fe;
+    --wb-danger: #c0292b;
+    --wb-success: #187a45;
+    --wb-space: 8px;
+    --wb-radius-card: 16px;
+    --wb-radius-sheet: 20px;
+    --wb-shadow-card: 0 1px 2px rgba(16, 18, 24, 0.04);
+    --wb-shadow-pop: 0 12px 32px rgba(16, 18, 24, 0.16);
+    --wb-font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    --wb-safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+}
+
+button,
+input,
+textarea,
+select {
+    font: inherit;
+    color: inherit;
+}
+
+button {
+    background: none;
+    border: 0;
+    cursor: pointer;
+}
+
+a {
+    color: var(--wb-accent);
+    text-decoration: none;
+}
+
+:focus-visible {
+    outline: 3px solid var(--wb-accent);
+    outline-offset: 2px;
+    border-radius: 6px;
+}
+
+.wb-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.wb-skip {
+    position: fixed;
+    left: calc(var(--nav-width, 236px) + 12px);
+    top: -48px;
+    z-index: 60;
+    padding: 8px 12px;
+    background: var(--wb-surface);
+    border-radius: 10px;
+    box-shadow: var(--wb-shadow-pop);
+    transition: top 160ms ease;
+}
+
+.wb-skip:focus {
+    top: 12px;
+}
+
+/* ---------------------------------------------------------------- 布局 */
+
+.wb-layout {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0 0 calc(96px + var(--wb-safe-bottom)) 0;
+    display: grid;
+    gap: 20px;
+}
+
+.wb-date-title {
+    margin: 0 0 6px;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--wb-text);
+}
+
+@media (max-width: 480px) {
+    .wb-date-title {
+        font-size: 22px;
+    }
+}
+
+/* ---------------------------------------------------------------- 日期条 */
+
+.wb-dates {
+    background: var(--wb-surface);
+    border: 1px solid var(--wb-border);
+    border-radius: var(--wb-radius-card);
+    padding: 12px;
+    box-shadow: var(--wb-shadow-card);
+    align-self: start;
+}
+
+.wb-dates__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.wb-navbtn {
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    color: var(--wb-text-secondary);
+    font-size: 22px;
+    line-height: 1;
+    transition: background-color 140ms ease;
+}
+
+.wb-navbtn:hover {
+    background: var(--wb-surface-muted);
+}
+
+.wb-monthbtn {
+    flex: 1;
+    min-height: 44px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--wb-text);
+    background: var(--wb-surface-muted);
+    padding: 0 12px;
+}
+
+.wb-week {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+}
+
+.wb-day {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-height: 64px;
+    padding: 8px 2px;
+    border-radius: 12px;
+    color: var(--wb-text-secondary);
+    font-size: 13px;
+    transition: background-color 160ms ease, color 160ms ease;
+}
+
+.wb-day:hover {
+    background: var(--wb-surface-muted);
+}
+
+.wb-day__wd {
+    font-size: 12px;
+    color: var(--wb-text-tertiary);
+    line-height: 1.1;
+}
+
+.wb-day__num {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--wb-text);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.15;
+}
+
+.wb-day.is-today .wb-day__num {
+    color: var(--wb-accent);
+}
+
+.wb-day.is-selected {
+    background: var(--wb-accent);
+    color: #fff;
+}
+
+.wb-day.is-selected .wb-day__wd,
+.wb-day.is-selected .wb-day__num {
+    color: #fff;
+}
+
+.wb-day.is-selected .wb-day__dot {
+    display: none;
+}
+
+.wb-day__dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: transparent;
+}
+
+.wb-day.has-tasks .wb-day__dot {
+    background: var(--wb-accent);
+}
+
+.wb-day.is-selected.has-tasks .wb-day__dot {
+    background: #fff;
+}
+
+.wb-today {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    margin-top: 10px;
+    width: 100%;
+    border-radius: 12px;
+    background: var(--wb-accent-soft);
+    color: var(--wb-accent);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.wb-today.is-hidden {
+    display: none;
+}
+
+.wb-legend {
+    margin: 10px 4px 2px;
+    font-size: 13px;
+    color: var(--wb-text-tertiary);
+}
+
+/* ---------------------------------------------------------------- 任务面板 */
+
+.wb-panel {
+    min-width: 0;
+}
+
+.wb-panel__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px 16px;
+    margin-bottom: 12px;
+}
+
+.wb-panel__summary {
+    min-width: 0;
+    flex: 1 1 240px;
+}
+
+.wb-progress {
+    margin: 0 0 8px;
+    font-size: 14px;
+    color: var(--wb-text-secondary);
+    font-variant-numeric: tabular-nums;
+}
+
+.wb-progress strong {
+    color: var(--wb-text);
+    font-weight: 600;
+}
+
+.wb-progress__bar {
+    width: min(280px, 100%);
+    height: 6px;
+    border-radius: 999px;
+    background: var(--wb-border);
+    overflow: hidden;
+}
+
+.wb-progress__bar > span {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: var(--wb-accent);
+    border-radius: 999px;
+    transition: width 200ms ease;
+}
+
+.wb-primary {
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 12px;
+    background: var(--wb-accent);
+    color: #fff;
+    font-weight: 600;
+    font-size: 15px;
+    transition: transform 140ms ease, background-color 140ms ease;
+}
+
+.wb-primary:hover {
+    background: #0954bb;
+}
+
+.wb-primary:active {
+    transform: scale(0.98);
+}
+
+.wb-status {
+    min-height: 20px;
+    margin: 0 0 8px;
+    font-size: 13px;
+    color: var(--wb-text-tertiary);
+}
+
+.wb-status.is-error {
+    color: var(--wb-danger);
+}
+
+.wb-status__retry {
+    margin-left: 8px;
+    color: var(--wb-accent);
+    text-decoration: underline;
+    font-size: 13px;
+}
+
+.wb-group {
+    margin-top: 20px;
+}
+
+.wb-group + .wb-group {
+    margin-top: 28px;
+}
+
+.wb-group__title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--wb-text-secondary);
+    letter-spacing: 0.02em;
+}
+
+.wb-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--wb-border);
+    color: var(--wb-text-secondary);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+.wb-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 4px;
+    color: var(--wb-text-secondary);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.wb-toggle__arrow {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-right: 1.8px solid currentColor;
+    border-bottom: 1.8px solid currentColor;
+    transform: rotate(45deg) translate(-1px, -1px);
+    transition: transform 180ms ease;
+    color: var(--wb-text-tertiary);
+}
+
+.wb-toggle[aria-expanded="false"] .wb-toggle__arrow {
+    transform: rotate(-45deg) translate(-1px, 1px);
+}
+
+#completed-wrap[hidden] {
+    display: none;
+}
+
+.wb-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.wb-empty {
+    margin: 6px 0 0;
+    padding: 4px 2px;
+    color: var(--wb-text-tertiary);
+    font-size: 14px;
+}
+
+/* ---------------------------------------------------------------- 卡片 */
+
+.wb-card {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 12px 12px 8px;
+    background: var(--wb-surface);
+    border: 1px solid var(--wb-border);
+    border-radius: var(--wb-radius-card);
+    transition: border-color 160ms ease, background-color 160ms ease;
+    will-change: transform;
+}
+
+.wb-card:hover {
+    border-color: var(--wb-border-strong);
+}
+
+.wb-card.is-moving {
+    transition: transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.wb-card.is-completed {
+    background: var(--wb-surface-muted);
+}
+
+.wb-check {
+    position: relative;
+    flex: 0 0 auto;
+    width: 44px;
+    height: 44px;
+    margin: -4px 0 -4px -4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+}
+
+.wb-check::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 26px;
+    height: 26px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    border: 2px solid var(--wb-border-strong);
+    background: var(--wb-surface);
+    transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.wb-check svg {
+    position: relative;
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: #fff;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0;
+    transform: scale(0.6);
+    transition: opacity 160ms ease, transform 160ms ease;
+}
+
+.wb-check[aria-checked="true"]::before {
+    background: var(--wb-accent);
+    border-color: var(--wb-accent);
+}
+
+.wb-check[aria-checked="true"] svg {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.wb-check:active::before {
+    transform: translate(-50%, -50%) scale(0.92);
+}
+
+.wb-check[aria-busy="true"] {
+    opacity: 0.6;
+}
+
+.wb-card__main {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.wb-card__body {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 2px 0;
+    min-height: 28px;
+    border-radius: 10px;
+}
+
+.wb-card__line {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.wb-card__time {
+    flex: 0 0 auto;
+    font-size: 13px;
+    font-weight: 500;
+    color: #4b505b;
+    font-variant-numeric: tabular-nums;
+    background: #eef0f5;
+    border-radius: 6px;
+    padding: 1px 6px;
+}
+
+.wb-card__title {
+    font-size: 16px;
+    line-height: 1.45;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.wb-card.is-completed .wb-card__title {
+    color: var(--wb-text-secondary);
+    text-decoration: line-through;
+    text-decoration-thickness: 1.5px;
+}
+
+.wb-card__notes {
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 13px;
+    color: var(--wb-text-tertiary);
+    word-break: break-word;
+}
+
+.wb-card__body[aria-expanded="true"] .wb-card__title,
+.wb-card__body[aria-expanded="true"] .wb-card__notes {
+    -webkit-line-clamp: unset;
+    display: block;
+}
+
+.wb-card__original {
+    align-self: flex-start;
+    min-height: 32px;
+    padding: 0 4px;
+    font-size: 13px;
+    color: var(--wb-accent);
+    text-decoration: underline;
+}
+
+.wb-card__original-text {
+    margin: 0;
+    padding: 8px 10px;
+    background: var(--wb-surface-muted);
+    border: 1px solid var(--wb-border);
+    border-radius: 10px;
+    font-size: 13px;
+    color: var(--wb-text-secondary);
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 240px;
+    overflow: auto;
+}
+
+.wb-card__menu {
+    flex: 0 0 auto;
+    width: 44px;
+    height: 44px;
+    margin: -6px -6px -6px 0;
+    border-radius: 50%;
+    color: var(--wb-text-tertiary);
+    font-size: 18px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.wb-card__menu:hover {
+    background: var(--wb-surface-muted);
+    color: var(--wb-text);
+}
+
+.wb-card__popover {
+    position: absolute;
+    right: 8px;
+    top: 48px;
+    z-index: 20;
+    min-width: 132px;
+    padding: 6px;
+    background: var(--wb-surface);
+    border: 1px solid var(--wb-border);
+    border-radius: 12px;
+    box-shadow: var(--wb-shadow-pop);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.wb-card__popover[hidden] {
+    display: none;
+}
+
+.wb-card__popover button {
+    min-height: 40px;
+    padding: 0 12px;
+    border-radius: 8px;
+    text-align: left;
+    font-size: 14px;
+}
+
+.wb-card__popover button:hover {
+    background: var(--wb-surface-muted);
+}
+
+.wb-card__popover .is-danger {
+    color: var(--wb-danger);
+}
+
+/* ---------------------------------------------------------------- 新增按钮（手机） */
+
+.wb-fab {
+    position: fixed;
+    right: max(20px, env(safe-area-inset-right));
+    bottom: calc(20px + var(--wb-safe-bottom));
+    z-index: 40;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: var(--wb-accent);
+    color: #fff;
+    font-size: 28px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 24px rgba(11, 98, 214, 0.32);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(10px) scale(0.92);
+    transition: opacity 180ms ease, transform 180ms ease;
+}
+
+/* 只有内容超出一屏时才出现，避免盖住短列表的最后一张卡片 */
+.wb-fab.is-visible {
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+}
+
+.wb-fab:active {
+    transform: scale(0.94);
+}
+
+/* ---------------------------------------------------------------- 撤销提示 */
+
+.wb-toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(20px + var(--wb-safe-bottom));
+    transform: translateX(-50%);
+    z-index: 45;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: min(92vw, 460px);
+    padding: 10px 8px 10px 16px;
+    border-radius: 14px;
+    background: #1f2430;
+    color: #f5f6f8;
+    font-size: 14px;
+    box-shadow: var(--wb-shadow-pop);
+}
+
+.wb-toast[hidden] {
+    display: none;
+}
+
+#undo-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.wb-toast button {
+    flex: 0 0 auto;
+    min-height: 40px;
+    padding: 0 12px;
+    border-radius: 10px;
+    color: #9cc0ff;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.wb-toast__close {
+    color: #a6abb6 !important;
+    font-size: 18px;
+    padding: 0 8px !important;
+}
+
+/* ---------------------------------------------------------------- 弹层 */
+
+.wb-dialog {
+    border: 0;
+    padding: 0;
+    background: transparent;
+    max-width: 100%;
+    width: 100%;
+    margin: auto auto 0;
+    color: var(--wb-text);
+}
+
+.wb-dialog::backdrop {
+    background: rgba(16, 18, 24, 0.42);
+    transition: opacity 200ms ease;
+}
+
+/* 关闭状态的 dialog 交给浏览器默认的 display:none，避免弹出层挡住页面 */
+.wb-dialog:not([open]) {
+    display: none;
+}
+
+#task-dialog form,
+#month-dialog,
+#confirm-dialog {
+    background: var(--wb-surface);
+    border-radius: var(--wb-radius-sheet) var(--wb-radius-sheet) 0 0;
+    padding: 20px 20px calc(20px + var(--wb-safe-bottom));
+    box-shadow: var(--wb-shadow-pop);
+    max-height: 88vh;
+    max-height: 88dvh;
+    overflow-y: auto;
+}
+
+#task-dialog[open] form,
+#month-dialog[open],
+#confirm-dialog[open] {
+    animation: wb-sheet-in 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wb-dialog--month,
+.wb-dialog--confirm {
+    border: 0;
+}
+
+.wb-dialog__title {
+    margin: 0 0 12px;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.wb-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 12px;
+}
+
+.wb-field__label {
+    font-size: 13px;
+    color: var(--wb-text-secondary);
+    font-weight: 600;
+}
+
+.wb-field input,
+.wb-field textarea {
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 12px;
+    border: 1px solid var(--wb-border-strong);
+    border-radius: 12px;
+    background: var(--wb-surface);
+    font-size: 16px;
+    transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.wb-field textarea {
+    resize: vertical;
+    min-height: 88px;
+}
+
+.wb-field input:focus,
+.wb-field textarea:focus {
+    border-color: var(--wb-accent);
+    box-shadow: 0 0 0 3px rgba(11, 98, 214, 0.18);
+    outline: none;
+}
+
+.wb-field input[aria-invalid="true"],
+.wb-field textarea[aria-invalid="true"] {
+    border-color: var(--wb-danger);
+}
+
+.wb-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.wb-error {
+    margin: -4px 0 12px;
+    font-size: 13px;
+    color: var(--wb-danger);
+}
+
+.wb-error[hidden] {
+    display: none;
+}
+
+.wb-dialog__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.wb-ghost {
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 12px;
+    background: var(--wb-surface-muted);
+    color: var(--wb-text);
+    font-weight: 600;
+    font-size: 15px;
+}
+
+.wb-ghost:hover {
+    background: var(--wb-border);
+}
+
+.wb-danger {
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 12px;
+    background: var(--wb-danger);
+    color: #fff;
+    font-weight: 600;
+    font-size: 15px;
+}
+
+.wb-danger-ghost {
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 12px;
+    color: var(--wb-danger);
+    font-weight: 600;
+}
+
+.wb-discard {
+    margin: 4px 0 12px;
+    padding: 12px;
+    border-radius: 12px;
+    background: #fdf3e7;
+    border: 1px solid #f3d9b5;
+    font-size: 14px;
+}
+
+.wb-discard[hidden] {
+    display: none;
+}
+
+.wb-discard p {
+    margin: 0 0 8px;
+}
+
+.wb-discard__actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+}
+
+.wb-confirm__text {
+    margin: 0 0 16px;
+    font-size: 15px;
+    color: var(--wb-text-secondary);
+    word-break: break-word;
+}
+
+/* ---------------------------------------------------------------- 月历弹层 */
+
+.wb-month__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-weight: 600;
+    font-size: 15px;
+}
+
+.wb-month__weekdays,
+.wb-month__grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+}
+
+.wb-month__weekdays span {
+    text-align: center;
+    font-size: 12px;
+    color: var(--wb-text-tertiary);
+    padding-bottom: 4px;
+}
+
+.wb-month__day {
+    position: relative;
+    min-height: 48px;
+    border-radius: 12px;
+    font-size: 15px;
+    color: var(--wb-text);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font-variant-numeric: tabular-nums;
+}
+
+.wb-month__day:hover {
+    background: var(--wb-surface-muted);
+}
+
+.wb-month__day.is-blank {
+    visibility: hidden;
+}
+
+.wb-month__day.is-today {
+    color: var(--wb-accent);
+    font-weight: 700;
+}
+
+.wb-month__day.is-selected {
+    background: var(--wb-accent);
+    color: #fff;
+}
+
+.wb-month__day.is-today.is-selected {
+    color: #fff;
+}
+
+.wb-month__badge {
+    font-size: 11px;
+    line-height: 1;
+    min-width: 18px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--wb-accent-soft);
+    color: var(--wb-accent);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+}
+
+.wb-month__day.is-selected .wb-month__badge {
+    background: rgba(255, 255, 255, 0.24);
+    color: #fff;
+}
+
+.wb-month__day.is-done-only .wb-month__badge {
+    background: #e4f3ea;
+    color: var(--wb-success);
+}
+
+/* ---------------------------------------------------------------- 动效 */
+
+@keyframes wb-sheet-in {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes wb-fade-shift {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.wb-panel.is-switching {
+    animation: wb-fade-shift 180ms ease-out;
+}
+
+.wb-panel.is-loading .wb-list,
+.wb-panel.is-loading .wb-empty {
+    opacity: 0.55;
+    transition: opacity 120ms ease;
+}
+
+/* ---------------------------------------------------------------- 移动端补偿（侧栏折叠为顶栏） */
+
+@media (max-width: 991.98px) {
+    .wb-skip {
+        left: 12px;
+        top: -60px;
+    }
+
+    .wb-skip:focus {
+        top: 72px;
+    }
+}
+
+/* ---------------------------------------------------------------- 桌面 */
+
+@media (min-width: 992px) {
+    .wb-layout {
+        grid-template-columns: 320px minmax(0, 1fr);
+        gap: 24px;
+        padding-bottom: 24px;
+    }
+
+    .wb-panel {
+        max-width: 820px;
+    }
+
+    .wb-fab {
+        display: none;
+    }
+
+    .wb-dates {
+        position: sticky;
+        top: 16px;
+    }
+
+    .wb-dialog {
+        width: auto;
+        min-width: 480px;
+        margin: auto;
+    }
+
+    #task-dialog form,
+    #month-dialog,
+    #confirm-dialog {
+        border-radius: var(--wb-radius-sheet);
+        padding: 24px;
+    }
+
+    #task-dialog[open] form,
+    #month-dialog[open],
+    #confirm-dialog[open] {
+        animation: wb-dialog-fade 180ms ease-out;
+    }
+
+    @keyframes wb-dialog-fade {
+        from {
+            opacity: 0;
+            transform: scale(0.98);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    .wb-toast {
+        left: 50%;
+        bottom: 24px;
+    }
+
+    .wb-card {
+        padding: 12px 12px 12px 10px;
+    }
+}
+
+/* ---------------------------------------------------------------- 减少动效 */
+
+@media (prefers-reduced-motion: reduce) {
+    .wb-card,
+    .wb-card.is-moving,
+    .wb-panel,
+    .wb-panel.is-switching,
+    .wb-progress__bar > span,
+    #task-dialog[open] form,
+    #month-dialog[open],
+    #confirm-dialog[open],
+    .wb-primary,
+    .wb-fab,
+    .wb-check::before,
+    .wb-check svg,
+    .wb-toggle__arrow,
+    .wb-day,
+    .wb-skip {
+        animation: none !important;
+        transition: none !important;
+    }
+}

@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}循环任务 - 日程管理系统{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2>循环任务</h2>
+    <p>设置每日、每周或每月的循环任务，并进行打卡记录</p>
+</div>
+
+<!-- 添加循环任务表单 -->
+<div class="card mb-6">
+    <div class="card-header">
+        <h3>添加新循环任务</h3>
+    </div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('main.add_recurring') }}">
+            {{ csrf_field() }}
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <label for="task-type" class="form-label">任务类型</label>
+                    <select class="form-control" id="task-type" name="type" required>
+                        <option value="daily">每日</option>
+                        <option value="weekly">每周</option>
+                        <option value="monthly">每月</option>
+                    </select>
+                </div>
+                <div class="col-md-8">
+                    <label for="task-description" class="form-label">任务描述</label>
+                    <input type="text" class="form-control" id="task-description" name="description" required>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">添加任务</button>
+        </form>
+    </div>
+</div>
+
+<!-- 循环任务列表 -->
+<div class="mb-4">
+    <h3>我的循环任务</h3>
+    {% if tasks %}
+    <table class="table table-hover">
+        <thead>
+            <tr>
+                <th scope="col">任务类型</th>
+                <th scope="col">任务描述</th>
+                <th scope="col">最后完成</th>
+                <th scope="col">操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for task in tasks %}
+            <tr>
+                <td>
+                    {% if task.type == 'daily' %}每日
+                    {% elif task.type == 'weekly' %}每周
+                    {% elif task.type == 'monthly' %}每月
+                    {% endif %}
+                </td>
+                <td>{{ task.description }}</td>
+                <td>
+                    {% if task.last_completed %}
+                    {{ task.last_completed.strftime('%Y-%m-%d') }}
+                    {% else %}
+                    未完成过
+                    {% endif %}
+                </td>
+                <td>
+                    {% set done_today = task.type == 'daily' and task.last_completed and task.last_completed == today %}
+                    {% set done_this_week = task.type == 'weekly' and task.last_completed and task.last_completed.isocalendar()[1] == today.isocalendar()[1] and task.last_completed.year == today.year %}
+                    {% set done_this_month = task.type == 'monthly' and task.last_completed and task.last_completed.month == today.month and task.last_completed.year == today.year %}
+                    {% if done_today or done_this_week or done_this_month %}
+                        <span class="text-success">已完成</span>
+                    {% else %}
+                        <form method="POST" action="{{ url_for('main.complete_recurring', task_id=task.id) }}" class="d-inline js-checkin-form">
+                            {{ csrf_field() }}
+                            <button type="submit" class="btn btn-success btn-sm">打卡</button>
+                        </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="alert alert-info" role="alert">
+        您还没有设置任何循环任务，点击上方表单添加吧！
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // 打卡改为带 CSRF 的 POST 表单，这里只保留确认提示
+        document.querySelectorAll('.js-checkin-form').forEach(function(form) {
+            form.addEventListener('submit', function(event) {
+                if (!confirm('确定要完成此任务打卡吗？')) {
+                    event.preventDefault();
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

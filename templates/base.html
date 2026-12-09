@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    {% block head_meta %}{% endblock %}
+    <title>{% block title %}日程管理系统{% endblock %}</title>
+    <link rel="icon" href="{{ url_for('static', filename='favicon.ico', v='1') }}" sizes="any">
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg', v='1') }}">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='apple-touch-icon.png', v='1') }}">
+    <link rel="manifest" href="{{ url_for('static', filename='site.webmanifest', v='1') }}">
+    <meta name="theme-color" content="#f2f2f7">
+    <meta name="idle-timeout" content="{{ config.PERMANENT_SESSION_LIFETIME.total_seconds()|int }}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='nav.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+    {% block head %}{% endblock %}
+</head>
+<body class="app-body{% if not current_user.is_authenticated %} app-body--guest{% endif %}">
+    {% set ep = request.endpoint or '' %}
+    {% set nav_items = [
+        ('main.workbench', url_for('main.workbench'), '日期工作台', 'today'),
+        ('main.dashboard', url_for('main.dashboard'), '仪表盘', 'dashboard'),
+        ('main.calendar_view', url_for('main.calendar_view'), '月历', 'calendar'),
+        ('main.recurring_tasks', url_for('main.recurring_tasks'), '循环任务', 'repeat')
+    ] %}
+    <div class="app-shell{% if not current_user.is_authenticated %} app-shell--guest{% endif %}">
+        {% if current_user.is_authenticated %}
+        <aside class="app-nav" id="app-nav">
+            <div class="app-nav__brand">
+                <img class="app-nav__brand-icon" src="{{ url_for('static', filename='icon-192.png') }}"
+                     alt="" width="22" height="22">
+                <span>日程</span>
+            </div>
+            <nav class="app-nav__list" id="app-nav-list" aria-label="主导航">
+                <span class="app-nav__slider" id="app-nav-slider" aria-hidden="true"></span>
+                {% for endpoint, href, label, icon in nav_items %}
+                <a class="app-nav__item{% if ep == endpoint %} is-active{% endif %}"
+                   href="{{ href }}"
+                   {% if ep == endpoint %}aria-current="page"{% endif %}>
+                    <span class="app-nav__icon" aria-hidden="true">
+                        {% if icon == 'today' %}
+                        <svg viewBox="0 0 20 20"><rect x="3" y="4.5" width="14" height="12" rx="3"></rect><path d="M7 3v3M13 3v3M3 8.5h14"></path><circle cx="10" cy="12.5" r="1.6" fill="currentColor" stroke="none"></circle></svg>
+                        {% elif icon == 'dashboard' %}
+                        <svg viewBox="0 0 20 20"><rect x="3" y="3" width="6" height="6" rx="2"></rect><rect x="11" y="3" width="6" height="6" rx="2"></rect><rect x="3" y="11" width="6" height="6" rx="2"></rect><rect x="11" y="11" width="6" height="6" rx="2"></rect></svg>
+                        {% elif icon == 'calendar' %}
+                        <svg viewBox="0 0 20 20"><rect x="3" y="4.5" width="14" height="12" rx="3"></rect><path d="M7 3v3M13 3v3M3 8.5h14M7 12h2M11 12h2"></path></svg>
+                        {% else %}
+                        <svg viewBox="0 0 20 20"><path d="M4 10a6 6 0 0 1 10.2-4.3M16 10a6 6 0 0 1-10.2 4.3"></path><path d="M13.5 3v3.5H17M6.5 17v-3.5H3"></path></svg>
+                        {% endif %}
+                    </span>
+                    <span>{{ label }}</span>
+                </a>
+                {% endfor %}
+                {% if current_user.role == 'admin' %}
+                <a class="app-nav__item{% if ep == 'main.admin_panel' %} is-active{% endif %}"
+                   href="{{ url_for('main.admin_panel') }}"
+                   {% if ep == 'main.admin_panel' %}aria-current="page"{% endif %}>
+                    <span class="app-nav__icon" aria-hidden="true">
+                        <svg viewBox="0 0 20 20"><circle cx="10" cy="7" r="3"></circle><path d="M4.5 16c.6-3 2.9-4.5 5.5-4.5s4.9 1.5 5.5 4.5"></path></svg>
+                    </span>
+                    <span>用户管理</span>
+                </a>
+                {% endif %}
+            </nav>
+            <div class="app-nav__footer d-none d-lg-flex">
+                <span class="app-nav__user" title="{{ current_user.username }}">{{ current_user.username }}</span>
+                <a class="app-nav__mini" href="{{ url_for('main.change_password') }}">修改密码</a>
+                <a class="app-nav__mini" href="{{ url_for('main.logout') }}">退出登录</a>
+            </div>
+        </aside>
+        {% endif %}
+
+        <main class="app-main{% if not current_user.is_authenticated %} app-main--guest{% endif %}">
+            {% if current_user.is_authenticated %}
+            <div class="app-account d-flex d-lg-none">
+                <span>{{ current_user.username }}</span>
+                <a href="{{ url_for('main.change_password') }}">修改密码</a>
+                <a href="{{ url_for('main.logout') }}">退出</a>
+            </div>
+            {% endif %}
+            <div class="app-content">
+                {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                <div class="app-flash">
+                    {% for message in messages %}
+                    <div class="alert alert-info" role="status">{{ message }}</div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                {% endwith %}
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='nav.js') }}" defer></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

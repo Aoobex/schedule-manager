@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+
+{% block title %}{{ selected_label }} · 日程{% endblock %}
+
+{% block head_meta %}
+<meta name="csrf-token" content="{{ csrf_token() }}">
+{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='workbench.css') }}">
+{% endblock %}
+
+{% block content %}
+<a class="wb-skip" href="#task-area">跳到任务区</a>
+
+<div class="wb-layout" id="wb-root"
+     data-today="{{ today }}"
+     data-selected="{{ selected_date }}"
+     data-month="{{ selected_month }}">
+    <aside class="wb-dates" aria-label="日期导航">
+        <div class="wb-dates__head">
+            <a class="wb-navbtn" href="{{ url_for('main.workbench', date=prev_week) }}"
+               id="prev-week" data-week="{{ prev_week }}" aria-label="上一周">‹</a>
+            <button type="button" class="wb-monthbtn" id="month-btn"
+                    aria-haspopup="dialog" aria-expanded="false">{{ selected_month.replace('-', ' 年 ') }} 月</button>
+            <a class="wb-navbtn" href="{{ url_for('main.workbench', date=next_week) }}"
+               id="next-week" data-week="{{ next_week }}" aria-label="下一周">›</a>
+        </div>
+
+        <div class="wb-week" id="week-strip" role="group" aria-label="本周日期">
+            {% for d in week_days %}
+            <a class="wb-day{% if d.is_selected %} is-selected{% endif %}{% if d.is_today %} is-today{% endif %}"
+               href="{{ url_for('main.workbench', date=d.date) }}"
+               data-date="{{ d.date }}"
+               {% if d.is_selected %}aria-current="date"{% endif %}>
+                <span class="wb-day__wd">{{ d.weekday }}</span>
+                <span class="wb-day__num">{{ d.day }}</span>
+                <span class="wb-day__dot" aria-hidden="true"></span>
+                {% if d.is_today %}<span class="wb-sr">（今天）</span>{% endif %}
+            </a>
+            {% endfor %}
+        </div>
+
+        <a class="wb-today{% if is_today %} is-hidden{% endif %}" id="today-link"
+           href="{{ url_for('main.workbench') }}">回到今天</a>
+
+        <p class="wb-legend" id="week-hint">任务按计划日期统计</p>
+    </aside>
+
+    <main class="wb-panel" id="task-area" aria-busy="true" aria-labelledby="date-title">
+        <div class="wb-panel__head">
+            <div class="wb-panel__summary">
+                <h1 class="wb-date-title" id="date-title">{{ selected_label }}</h1>
+                <p class="wb-progress" id="progress-text">正在加载…</p>
+                <div class="wb-progress__bar" id="progress-bar" role="progressbar"
+                     aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="当日完成进度">
+                    <span id="progress-fill"></span>
+                </div>
+            </div>
+            <button type="button" class="wb-primary" id="add-btn">新增任务</button>
+        </div>
+
+        <p class="wb-status" id="status-region" role="status" aria-live="polite"></p>
+
+        <section class="wb-group" aria-labelledby="pending-heading">
+            <h2 class="wb-group__title" id="pending-heading">
+                待办 <span class="wb-count" id="pending-count">0</span>
+            </h2>
+            <ul class="wb-list" id="pending-list"></ul>
+            <p class="wb-empty" id="pending-empty" hidden>这一天还没有待办，添加第一张任务卡片吧。</p>
+        </section>
+
+        <section class="wb-group">
+            <h2 class="wb-group__title">
+                <button type="button" class="wb-toggle" id="completed-toggle"
+                        aria-expanded="true" aria-controls="completed-list">
+                    <span class="wb-toggle__arrow" aria-hidden="true"></span>
+                    已完成 <span class="wb-count" id="completed-count">0</span>
+                </button>
+            </h2>
+            <div id="completed-wrap">
+                <ul class="wb-list" id="completed-list" aria-labelledby="completed-heading"></ul>
+                <p class="wb-empty" id="completed-empty" hidden>还没有完成的任务。</p>
+            </div>
+        </section>
+    </main>
+</div>
+
+<button type="button" class="wb-fab" id="fab" aria-label="新增任务">
+    <span aria-hidden="true">＋</span>
+</button>
+
+<div class="wb-toast" id="undo-toast" hidden>
+    <span id="undo-text"></span>
+    <button type="button" id="undo-btn">撤销</button>
+    <button type="button" class="wb-toast__close" id="undo-close" aria-label="关闭提示">×</button>
+</div>
+
+<dialog class="wb-dialog" id="task-dialog" aria-labelledby="dialog-title">
+    <form id="task-form" novalidate>
+        <h2 class="wb-dialog__title" id="dialog-title">新增任务</h2>
+        <input type="hidden" id="f-id" value="">
+        <input type="hidden" id="f-version" value="">
+
+        <label class="wb-field">
+            <span class="wb-field__label">标题</span>
+            <input type="text" id="f-title" maxlength="120" autocomplete="off"
+                   placeholder="例如：整理周报" required>
+        </label>
+        <p class="wb-error" id="err-title" hidden></p>
+
+        <div class="wb-row">
+            <label class="wb-field">
+                <span class="wb-field__label">日期</span>
+                <input type="date" id="f-date">
+            </label>
+            <label class="wb-field">
+                <span class="wb-field__label">时间（可选）</span>
+                <input type="time" id="f-time">
+            </label>
+        </div>
+        <p class="wb-error" id="err-date" hidden></p>
+
+        <label class="wb-field">
+            <span class="wb-field__label">备注（可选）</span>
+            <textarea id="f-notes" rows="3" maxlength="2000"
+                      placeholder="补充地点、链接或注意事项"></textarea>
+        </label>
+        <p class="wb-error" id="err-notes" hidden></p>
+
+        <div class="wb-discard" id="discard-bar" hidden>
+            <p>有未保存的改动，要先放弃吗？</p>
+            <div class="wb-discard__actions">
+                <button type="button" class="wb-ghost" id="discard-keep">继续编辑</button>
+                <button type="button" class="wb-danger-ghost" id="discard-drop">放弃修改</button>
+            </div>
+        </div>
+
+        <p class="wb-error" id="err-form" hidden></p>
+
+        <div class="wb-dialog__actions">
+            <button type="button" class="wb-ghost" id="dialog-cancel">取消</button>
+            <button type="submit" class="wb-primary" id="dialog-save">保存</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog class="wb-dialog wb-dialog--month" id="month-dialog" aria-labelledby="month-title">
+    <h2 class="wb-dialog__title" id="month-title">选择日期</h2>
+    <div class="wb-month__head">
+        <button type="button" class="wb-navbtn" id="month-prev" aria-label="上一月">‹</button>
+        <span id="month-label"></span>
+        <button type="button" class="wb-navbtn" id="month-next" aria-label="下一月">›</button>
+    </div>
+    <div class="wb-month__weekdays" aria-hidden="true">
+        <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+    </div>
+    <div class="wb-month__grid" id="month-grid" role="grid" aria-label="月历"></div>
+    <div class="wb-dialog__actions">
+        <button type="button" class="wb-ghost" id="month-close">关闭</button>
+    </div>
+</dialog>
+
+<dialog class="wb-dialog wb-dialog--confirm" id="confirm-dialog" aria-labelledby="confirm-title">
+    <h2 class="wb-dialog__title" id="confirm-title">删除任务</h2>
+    <p class="wb-confirm__text">确定删除「<strong id="confirm-name"></strong>」？删除后无法撤销。</p>
+    <div class="wb-dialog__actions">
+        <button type="button" class="wb-ghost" id="confirm-cancel">保留</button>
+        <button type="button" class="wb-danger" id="confirm-ok">删除</button>
+    </div>
+</dialog>
+
+<template id="card-template">
+    <li class="wb-card">
+        <button type="button" class="wb-check" role="checkbox" aria-checked="false">
+            <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                <path d="M4.5 10.5l3.5 3.5 7.5-7.5"></path>
+            </svg>
+        </button>
+        <div class="wb-card__main">
+            <button type="button" class="wb-card__body">
+                <span class="wb-card__line">
+                    <span class="wb-card__time" hidden></span>
+                    <span class="wb-card__title"></span>
+                </span>
+                <span class="wb-card__notes" hidden></span>
+            </button>
+            <button type="button" class="wb-card__original" hidden>查看原文</button>
+            <p class="wb-card__original-text" hidden></p>
+        </div>
+        <button type="button" class="wb-card__menu" aria-label="更多操作" aria-haspopup="menu"
+                aria-expanded="false">⋯</button>
+        <div class="wb-card__popover" role="menu" hidden>
+            <button type="button" role="menuitem" data-action="edit">编辑</button>
+            <button type="button" role="menuitem" data-action="delete" class="is-danger">删除</button>
+        </div>
+    </li>
+</template>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='workbench.js') }}" defer></script>
+{% endblock %}

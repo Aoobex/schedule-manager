@@ -1,0 +1,624 @@
+/* 统一侧边导航：工作台与旧页面共用同一套视觉和滑动指示器 */
+
+:root {
+    --nav-width: 236px;
+    --nav-bg: #ffffff;
+    --nav-text: #4b505b;
+    --nav-text-strong: #14161b;
+    --nav-pill: #e8f0fe;
+    --nav-accent: #0b62d6;
+    --nav-border: #e4e5eb;
+    --nav-bg-page: #f2f2f7;
+    --nav-font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+}
+
+body.app-body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--nav-bg-page);
+    color: var(--nav-text-strong);
+    font-family: var(--nav-font);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    --bs-link-color: var(--nav-accent);
+    --bs-link-hover-color: #0954bb;
+}
+
+body.app-body a {
+    text-decoration: none;
+}
+
+.app-shell {
+    display: flex;
+    min-height: 100vh;
+    align-items: stretch;
+}
+
+.app-shell--guest {
+    display: block;
+}
+
+/* ---------------------------------------------------------------- 侧栏 */
+
+.app-nav {
+    flex: 0 0 auto;
+    width: var(--nav-width);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 18px 12px 16px;
+    background: var(--nav-bg);
+    border-right: 1px solid var(--nav-border);
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    height: 100vh;
+    z-index: 40;
+}
+
+.app-nav__brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 2px 12px 10px;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--nav-text-strong);
+}
+
+.app-nav__brand-icon {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    flex: 0 0 auto;
+}
+
+.app-nav__list {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.app-nav__slider {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--nav-pill);
+    z-index: 0;
+    opacity: 0;
+    transition: transform 280ms cubic-bezier(0.2, 0.8, 0.2, 1),
+        width 280ms cubic-bezier(0.2, 0.8, 0.2, 1),
+        height 280ms cubic-bezier(0.2, 0.8, 0.2, 1),
+        opacity 160ms ease;
+    will-change: transform, width, height;
+}
+
+.app-nav__slider.is-instant {
+    transition: none;
+}
+
+.app-nav__item {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 12px;
+    color: var(--nav-text);
+    font-size: 14px;
+    font-weight: 500;
+    transition: color 180ms ease;
+    white-space: nowrap;
+}
+
+.app-nav__item:hover {
+    color: var(--nav-text-strong);
+}
+
+.app-nav__item.is-active {
+    color: var(--nav-accent);
+    font-weight: 600;
+}
+
+.app-nav__item:focus-visible {
+    outline: 3px solid var(--nav-accent);
+    outline-offset: 2px;
+}
+
+.app-nav__icon {
+    display: inline-flex;
+    width: 18px;
+    height: 18px;
+    flex: 0 0 auto;
+}
+
+.app-nav__icon svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.app-nav__footer {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 12px 4px 4px;
+    border-top: 1px solid var(--nav-border);
+}
+
+.app-nav__user {
+    padding: 4px 8px 10px;
+    font-size: 12.5px;
+    color: var(--nav-text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.app-nav__mini {
+    display: flex;
+    align-items: center;
+    min-height: 38px;
+    padding: 0 8px;
+    border-radius: 10px;
+    font-size: 13px;
+    color: var(--nav-text);
+    transition: background-color 160ms ease, color 160ms ease;
+}
+
+.app-nav__mini:hover {
+    background: #f3f4f8;
+    color: var(--nav-text-strong);
+}
+
+/* ---------------------------------------------------------------- 主区 */
+
+.app-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 24px 28px 48px;
+}
+
+.app-main--guest {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 24px 20px 40px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.app-main--guest .app-content {
+    width: 100%;
+    /* 内容比视口矮时垂直居中，内容更高时自动退回顶部，不会裁切 */
+    margin: auto 0;
+}
+
+.app-main--guest .btn-primary {
+    min-height: 44px;
+}
+
+.app-account {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-bottom: 12px;
+    font-size: 13px;
+    color: var(--nav-text);
+}
+
+.app-account a {
+    color: var(--nav-text);
+}
+
+.app-account a:hover {
+    color: var(--nav-accent);
+}
+
+.app-content {
+    min-width: 0;
+}
+
+/* ---------------------------------------------------------------- 旧页面组件沿用 Bootstrap，仅统一外观 */
+
+.app-body h2 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.app-body h3 {
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0 0 12px;
+}
+
+.app-body h4 {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.app-body h5 {
+    font-size: 15px;
+}
+
+/* 模板里沿用的非 Bootstrap 间距类 */
+.app-body .mt-8 {
+    margin-top: 32px;
+}
+
+.app-body .mt-6 {
+    margin-top: 24px;
+}
+
+.app-body .mb-6 {
+    margin-bottom: 24px;
+}
+
+.app-account span {
+    max-width: 55%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.app-body .card {
+    border: 1px solid var(--nav-border);
+    border-radius: 16px;
+    box-shadow: 0 1px 2px rgba(16, 18, 24, 0.04);
+}
+
+.app-body .card-header {
+    border-radius: 16px 16px 0 0 !important;
+    background: #f8f9fc;
+    border-bottom: 1px solid var(--nav-border);
+    padding: 14px 18px;
+}
+
+.app-body .card-header h3,
+.app-body .card-header h4 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--nav-text-strong);
+}
+
+.app-body .alert-info {
+    background: #eef4ff;
+    border-color: #dbe6ff;
+    color: #1d3a63;
+}
+
+/* ---------------------------------------------------------------- 仪表盘 */
+
+.dash {
+    max-width: 880px;
+}
+
+.dash-head {
+    margin: 4px 0 24px;
+}
+
+.dash-date {
+    margin: 0 0 6px;
+    font-size: 13px;
+    color: var(--nav-text);
+}
+
+.dash-head h2 {
+    margin: 0 0 6px;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.dash-sub {
+    margin: 0;
+    font-size: 14px;
+    color: var(--nav-text);
+}
+
+.dash-actions {
+    border: 1px solid var(--nav-border);
+    border-radius: 16px;
+    background: #fff;
+    overflow: hidden;
+}
+
+.dash-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    border-top: 1px solid var(--nav-border);
+    color: var(--nav-text-strong);
+    transition: background-color 150ms ease;
+}
+
+.dash-row:first-child {
+    border-top: 0;
+}
+
+.dash-row:hover {
+    background: #f7f8fb;
+}
+
+.dash-row__main {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.dash-row__main strong {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.dash-row__main span {
+    font-size: 13px;
+    color: var(--nav-text);
+}
+
+.dash-row__chev {
+    color: #9aa0ac;
+    font-size: 18px;
+}
+
+.dash-stats {
+    display: flex;
+    margin: 20px 0 24px;
+    border: 1px solid var(--nav-border);
+    border-radius: 16px;
+    background: #fff;
+    overflow: hidden;
+}
+
+.dash-stats > div {
+    flex: 1 1 0;
+    padding: 16px 18px;
+    border-left: 1px solid var(--nav-border);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.dash-stats > div:first-child {
+    border-left: 0;
+}
+
+.dash-stat__num {
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+}
+
+.dash-stat__cap {
+    font-size: 13px;
+    color: var(--nav-text);
+}
+
+.dash-routines h3 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--nav-text);
+    margin: 0 0 8px;
+}
+
+.dash-routine-line {
+    display: flex;
+    gap: 20px;
+    margin: 0;
+    font-size: 14px;
+    color: var(--nav-text);
+}
+
+.dash-routine-line strong {
+    color: var(--nav-text-strong);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.dash-routine-line--empty {
+    color: #6f747e;
+}
+
+.dash-routine-line--empty a {
+    color: var(--nav-accent);
+    margin-left: 2px;
+}
+
+@media (max-width: 575.98px) {
+    .dash-stats {
+        flex-wrap: wrap;
+    }
+
+    .dash-stats > div {
+        flex: 1 1 45%;
+        border-left: 0;
+        border-top: 1px solid var(--nav-border);
+    }
+
+    .dash-stats > div:nth-child(-n + 2) {
+        border-top: 0;
+    }
+
+    .dash-routine-line {
+        flex-wrap: wrap;
+        gap: 8px 20px;
+    }
+}
+
+/* ---------------------------------------------------------------- 登录/注册品牌 */
+
+.auth-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 0 0 18px;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.auth-brand img {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+}
+
+.app-body .table > :not(caption) > * > * {
+    padding: 10px 12px;
+}
+
+.app-body .btn {
+    border-radius: 10px;
+}
+
+/* 把旧页面的 Bootstrap 主色统一到导航强调色，避免蓝色深浅两套 */
+.app-body .btn-primary {
+    --bs-btn-bg: var(--nav-accent);
+    --bs-btn-border-color: var(--nav-accent);
+    --bs-btn-hover-bg: #0954bb;
+    --bs-btn-hover-border-color: #0954bb;
+    --bs-btn-active-bg: #084aa6;
+    --bs-btn-active-border-color: #084aa6;
+    --bs-btn-disabled-bg: var(--nav-accent);
+    --bs-btn-disabled-border-color: var(--nav-accent);
+}
+
+.app-body .bg-primary {
+    background-color: var(--nav-accent) !important;
+}
+
+.app-body .text-primary {
+    color: var(--nav-accent) !important;
+}
+
+.app-body .btn-outline-primary {
+    --bs-btn-color: var(--nav-accent);
+    --bs-btn-border-color: var(--nav-accent);
+    --bs-btn-hover-bg: var(--nav-accent);
+    --bs-btn-hover-border-color: var(--nav-accent);
+}
+
+.app-body .btn-outline-secondary {
+    --bs-btn-color: #4b505b;
+    --bs-btn-border-color: #d5d7de;
+    --bs-btn-hover-bg: #f1f2f6;
+    --bs-btn-hover-border-color: #d5d7de;
+    --bs-btn-hover-color: #14161b;
+    --bs-btn-active-bg: #e8eaf0;
+    --bs-btn-active-border-color: #d5d7de;
+    --bs-btn-active-color: #14161b;
+}
+
+.app-body .calendar-container {
+    background: #fff;
+    border: 1px solid var(--nav-border);
+    border-radius: 16px;
+    box-shadow: 0 1px 2px rgba(16, 18, 24, 0.04);
+    padding: 0;
+    overflow: hidden;
+}
+
+.app-body .calendar-container table {
+    margin-bottom: 0;
+}
+
+.app-body .form-control,
+.app-body .form-select {
+    border-radius: 10px;
+}
+
+.app-body .alert {
+    border-radius: 12px;
+}
+
+/* ---------------------------------------------------------------- 移动端：侧栏折叠为顶部横向导航 */
+
+@media (max-width: 991.98px) {
+    .app-shell {
+        flex-direction: column;
+    }
+
+    .app-nav {
+        width: auto;
+        height: auto;
+        align-self: stretch;
+        flex-direction: row;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        border-right: 0;
+        border-bottom: 1px solid var(--nav-border);
+        overflow: hidden;
+        top: 0;
+    }
+
+    .app-nav__brand {
+        padding: 0 4px;
+        font-size: 15px;
+        flex: 0 0 auto;
+    }
+
+    .app-nav__list {
+        flex-direction: row;
+        align-items: center;
+        gap: 2px;
+        flex: 1 1 auto;
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding-right: 20px;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+
+    .app-nav__list::-webkit-scrollbar {
+        display: none;
+    }
+
+    .app-nav__item {
+        padding: 0 8px;
+        flex: 0 0 auto;
+    }
+
+    /* 窄屏去掉图标，四个模块能在一行内全部露出 */
+    .app-nav__item .app-nav__icon {
+        display: none;
+    }
+
+    .app-main {
+        padding: 16px 16px 40px;
+    }
+
+    .app-main--guest {
+        padding: 40px 16px 48px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .app-nav__slider,
+    .app-nav__item {
+        transition: none !important;
+    }
+}
