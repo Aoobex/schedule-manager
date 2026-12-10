@@ -430,14 +430,19 @@ a {
     border: 1px solid var(--wb-border);
     border-radius: var(--wb-radius-card);
     transition: border-color 160ms ease, background-color 160ms ease;
-    will-change: transform;
 }
 
 .wb-card:hover {
     border-color: var(--wb-border-strong);
 }
 
+/* 菜单打开时把整张卡片抬到其他卡片之上，避免被下一张卡片盖住 */
+.wb-card.is-menu-open {
+    z-index: 30;
+}
+
 .wb-card.is-moving {
+    will-change: transform;
     transition: transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
@@ -617,7 +622,7 @@ a {
     position: absolute;
     right: 8px;
     top: 48px;
-    z-index: 20;
+    z-index: 2;
     min-width: 132px;
     padding: 6px;
     background: var(--wb-surface);
@@ -627,6 +632,12 @@ a {
     display: flex;
     flex-direction: column;
     gap: 2px;
+}
+
+/* 卡片靠近视口底部时向上弹出 */
+.wb-card__popover.is-up {
+    top: auto;
+    bottom: 48px;
 }
 
 .wb-card__popover[hidden] {

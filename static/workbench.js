@@ -484,7 +484,9 @@
             var open = popover.hidden;
             popover.hidden = !open;
             menu.setAttribute("aria-expanded", String(open));
+            card.classList.toggle("is-menu-open", open);
             if (open) {
+                fitPopover(popover);
                 var first = popover.querySelector("button");
                 if (first) first.focus();
             }
@@ -502,17 +504,31 @@
         return card;
     }
 
+    function fitPopover(popover) {
+        popover.classList.remove("is-up");
+        var rect = popover.getBoundingClientRect();
+        if (rect.bottom > window.innerHeight - 8) {
+            popover.classList.add("is-up");
+        }
+    }
+
     function hidePopover(popover, menu) {
         popover.hidden = true;
+        popover.classList.remove("is-up");
         if (menu) menu.setAttribute("aria-expanded", "false");
+        var card = popover.closest(".wb-card");
+        if (card) card.classList.remove("is-menu-open");
     }
 
     function closePopovers(except) {
         document.querySelectorAll(".wb-card__popover").forEach(function (node) {
             if (node !== except) {
                 node.hidden = true;
+                node.classList.remove("is-up");
                 var menu = node.parentElement.querySelector(".wb-card__menu");
                 if (menu) menu.setAttribute("aria-expanded", "false");
+                var card = node.closest(".wb-card");
+                if (card) card.classList.remove("is-menu-open");
             }
         });
     }
@@ -1326,7 +1342,18 @@
         });
 
         window.addEventListener("focus", checkMidnight);
-        window.addEventListener("resize", updateFab);
+        window.addEventListener("resize", function () {
+            updateFab();
+            closePopovers(null);
+        });
+        // 页面或列表滚动时收起菜单，避免菜单停留在旧位置
+        window.addEventListener(
+            "scroll",
+            function () {
+                closePopovers(null);
+            },
+            { passive: true, capture: true }
+        );
         setInterval(checkMidnight, 30000);
     }
 

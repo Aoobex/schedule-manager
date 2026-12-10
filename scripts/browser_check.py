@@ -271,6 +271,44 @@ def main():
         dpage.screenshot(path=os.path.join(SHOTS, "desktop-workbench.png"), full_page=True)
         check("桌面布局可用", dpage.locator(".wb-dates").is_visible())
 
+        # 卡片菜单不能被下面的卡片遮住
+        dpage.click("#add-btn")
+        dpage.wait_for_selector("#task-dialog[open]")
+        dpage.fill("#f-title", "菜单遮挡回归")
+        dpage.click("#dialog-save")
+        dpage.wait_for_selector(".wb-card__title:text('菜单遮挡回归')")
+        dpage.locator("#pending-list .wb-card").first.locator(".wb-card__menu").click()
+        dpage.wait_for_timeout(250)
+        menu_state = dpage.evaluate(
+            """
+            () => {
+                const pop = document.querySelector('.wb-card__popover:not([hidden])');
+                if (!pop) return { visible: false };
+                const btn = pop.querySelector('[data-action="delete"]');
+                const rect = btn.getBoundingClientRect();
+                const el = document.elementFromPoint(
+                    rect.left + rect.width / 2, rect.top + rect.height / 2
+                );
+                return {
+                    visible: true,
+                    insidePopover: !!(el && el.closest('.wb-card__popover')),
+                    text: btn.textContent.trim()
+                };
+            }
+            """
+        )
+        check(
+            "任务菜单不被下一张卡片遮挡",
+            menu_state.get("visible") and menu_state.get("insidePopover"),
+            menu_state,
+        )
+        dpage.keyboard.press("Escape")
+        dpage.wait_for_timeout(200)
+        check(
+            "Esc 收起任务菜单",
+            dpage.locator(".wb-card__popover:not([hidden])").count() == 0,
+        )
+
         # 减少动态效果
         reduced = browser.new_context(
             viewport={"width": 390, "height": 844}, reduced_motion="reduce", locale="zh-CN"
