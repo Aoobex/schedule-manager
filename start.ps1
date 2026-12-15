@@ -30,6 +30,9 @@ if ($Port -le 0) {
     if ($env:SCHEDULE_PORT -match '^\d+$') { $Port = [int]$env:SCHEDULE_PORT } else { $Port = 5000 }
 }
 $BaseUrl = "http://127.0.0.1:$Port"
+$LockPath = Join-Path $RunDir ("server-" + $Port + ".lock")
+$PidPath = Join-Path $RunDir ("server-" + $Port + ".pid")
+$PyCachePath = Join-Path $RunDir "pythonw.txt"
 
 $ColorTitle = 'Cyan'
 $ColorOk = 'Green'
@@ -291,6 +294,9 @@ function Start-Server {
     # 应用日志（含请求记录）由 app.py 写入，按 5MB 轮转
     $appLogPath = Join-Path $LogDir ("server-" + $Port + ".log")
     $env:SCHEDULE_LOG_FILE = $appLogPath
+    # 实例锁与 PID：供批处理用文件锁在几毫秒内判断是否在运行
+    $env:SCHEDULE_LOCK_FILE = $LockPath
+    $env:SCHEDULE_PID_FILE = $PidPath
 
     # 预检：先确认 app 模块能被导入，导入错误直接显示在窗口里，便于排查
     Write-Line ''
@@ -348,6 +354,9 @@ function Start-Server {
 
         if ($ready) {
             Save-State -ProcId $proc.Id -LocalPort $Port -LogPath $appLogPath -PythonExe $attempt.Exe
+            # 记下可用解释器，供「静默启动.bat」下次直接启动，不再探测环境
+            if (-not (Test-Path $RunDir)) { New-Item -ItemType Directory -Path $RunDir -Force | Out-Null }
+            [IO.File]::WriteAllText($PyCachePath, $attempt.Exe, (New-Object System.Text.UTF8Encoding($false)))
             Write-Line ''
             Write-Line ("启动成功，PID " + $proc.Id + "（后台静默运行）") $ColorOk
             Write-Line ("访问地址： " + $BaseUrl) $ColorOk
@@ -420,6 +429,7 @@ function Stop-Server {
     }
 
     Remove-State
+    if (Test-Path $PidPath) { Remove-Item $PidPath -Force -ErrorAction SilentlyContinue }
     Write-Line '已关闭。' $ColorOk
     return 0
 }

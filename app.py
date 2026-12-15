@@ -88,6 +88,20 @@ def create_app(config_object=Config):
 
     os.makedirs(app.instance_path, exist_ok=True)
 
+    # 启动脚本用文件锁判断实例是否在运行，并记录 PID
+    lock_file = os.environ.get("SCHEDULE_LOCK_FILE")
+    if lock_file:
+        from runtimelock import acquire
+
+        acquire(lock_file)
+    pid_file = os.environ.get("SCHEDULE_PID_FILE")
+    if pid_file:
+        directory = os.path.dirname(os.path.abspath(pid_file))
+        if directory:
+            os.makedirs(directory, exist_ok=True)
+        with open(pid_file, "w", encoding="ascii") as handle:
+            handle.write(str(os.getpid()))
+
     app.json.ensure_ascii = False
     app.json.sort_keys = False
 
